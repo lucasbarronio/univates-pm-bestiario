@@ -15,6 +15,13 @@ export default function Bestiary() {
   const [strenght, setStrenght] = useState("");
   const [message, setMessage] = useState("");
 
+  function cleanInputs() {
+    setName("");
+    setHabitat("");
+    setThreat("");
+    setStrenght("");
+  }
+
   async function get() {
     const response = await fetch(BEASTS_API_ENDPOINT);
     const data = await response.json();
@@ -28,6 +35,32 @@ export default function Bestiary() {
     }
   }
 
+  async function save() {
+    if (name === "" || threat === "" || habitat === "") {
+      setMessage("Preencha os campos obrigatórios");
+      return;
+    }
+
+    if (threat < 1 || threat > 5) {
+      setMessage("Perigo deve estar entre 1 a 5");
+      return;
+    }
+
+    await fetch(BEASTS_API_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        nome: name,
+        habitat: habitat,
+        perigo: threat,
+        poder: strenght
+      }),
+    });
+
+    cleanInputs();
+    get();
+  }
+
   useEffect(() => {
     get();
   }, []);
@@ -37,6 +70,8 @@ export default function Bestiary() {
       <Stack.Screen options={{ title: "Bestiário" }} />
 
       <View style={styles.form}>
+
+        <Text style={[styles["message"], { padding: message != "" ? 4 : 0 }]}>{message}</Text>
 
         <View style={styles["field"]}>
           <Text style={styles["field-label"]}>Nome *</Text>
@@ -82,6 +117,12 @@ export default function Bestiary() {
             placeholder="Poder"
             placeholderTextColor="#7b827a"
           />
+        </View>
+      </View>
+
+      <View>
+        <View style={styles["button-wrapper"]}>
+          <Button title="Salvar" onPress={save} color="#538532" />
         </View>
       </View>
 
