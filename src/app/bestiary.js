@@ -35,6 +35,14 @@ export default function Bestiary() {
     }
   }
 
+  async function remove(id) {
+    await fetch(`${BEASTS_API_ENDPOINT}/${id}`, {
+      method: "DELETE"
+    });
+
+    get();
+  }
+
   async function save() {
     if (name === "" || threat === "" || habitat === "") {
       setMessage("Preencha os campos obrigatórios");
@@ -135,6 +143,17 @@ export default function Bestiary() {
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={styles["item"]}
             >
+              <View style={styles["item-actions"]}>
+                <TouchableHighlight
+                  onPress={() => { remove(item.id) }}
+                  style={styles["actions"]}
+                  underlayColor="#692d27"
+                >
+                  <View style={styles["action-delete"]}>
+                    <MaterialIcons name="delete-outline" size={22} color="#FFF" />
+                  </View>
+                </TouchableHighlight>
+              </View>
               <Text style={styles["item-text"]}>{item.nome} / {Number(item.perigo)}</Text>
               <Text style={styles["item-subtext"]}>{item.habitat}</Text>
               <Text style={styles["item-subtext"]}>{item.poder}</Text>
