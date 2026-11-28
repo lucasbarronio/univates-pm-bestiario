@@ -16,10 +16,19 @@ export default function Bestiary() {
   const [message, setMessage] = useState("");
 
   function cleanInputs() {
+    setItemId(0);
     setName("");
     setHabitat("");
     setThreat("");
     setStrenght("");
+  }
+
+  async function edit(item) {
+    setItemId(item.id);
+    setName(item.nome);
+    setHabitat(item.habitat);
+    setThreat(String(item.perigo));
+    setStrenght(item.poder);
   }
 
   async function get() {
@@ -54,16 +63,29 @@ export default function Bestiary() {
       return;
     }
 
-    await fetch(BEASTS_API_ENDPOINT, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        nome: name,
-        habitat: habitat,
-        perigo: threat,
-        poder: strenght
-      }),
-    });
+    if (itemId === 0) {
+      await fetch(BEASTS_API_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          nome: name,
+          habitat: habitat,
+          perigo: threat,
+          poder: strenght
+        }),
+      });
+    } else {
+      await fetch(`${BEASTS_API_ENDPOINT}/${itemId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          nome: name,
+          habitat: habitat,
+          perigo: threat,
+          poder: strenght
+        }),
+      });
+    }
 
     cleanInputs();
     get();
@@ -144,6 +166,15 @@ export default function Bestiary() {
               contentContainerStyle={styles["item"]}
             >
               <View style={styles["item-actions"]}>
+                <TouchableHighlight
+                  onPress={() => { edit(item) }}
+                  style={styles["actions"]}
+                  underlayColor="#4b5749"
+                >
+                  <View style={styles["action-edit"]}>
+                    <MaterialIcons name="edit" size={22} color="#FFF" />
+                  </View>
+                </TouchableHighlight>
                 <TouchableHighlight
                   onPress={() => { remove(item.id) }}
                   style={styles["actions"]}
