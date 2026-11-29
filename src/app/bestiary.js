@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Button, ScrollView, StyleSheet, Text, TextInput, View, FlatList, TouchableHighlight } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Stack } from "expo-router";
+import { Link, Stack } from "expo-router";
 import MaterialIcons from "@react-native-vector-icons/material-icons";
 
 const BEASTS_API_ENDPOINT = "https://6aea2ee43d3dd3d37be6338e.mockapi.io/criaturas";
@@ -185,9 +185,11 @@ export default function Bestiary() {
                   </View>
                 </TouchableHighlight>
               </View>
-              <Text style={styles["item-text"]}>{item.nome} / {Number(item.perigo)}</Text>
-              <Text style={styles["item-subtext"]}>{item.habitat}</Text>
-              <Text style={styles["item-subtext"]}>{item.poder}</Text>
+              <Link href={`/beast/${item.id}`}>
+                <Text style={styles["item-text"]}>{item.nome} / {Number(item.perigo)}</Text>
+                <Text style={styles["item-subtext"]}>{item.habitat}</Text>
+                <Text style={styles["item-subtext"]}>{item.poder}</Text>
+              </Link>
             </ScrollView>
           </View>
         )}
