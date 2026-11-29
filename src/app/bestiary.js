@@ -191,7 +191,7 @@ export default function Bestiary() {
                 </View>
 
                 <Link href={`/beast/${item.id}`} asChild>
-                  <View style={styles["beast-info"]}>
+                  <Pressable style={styles["beast-info"]}>
                     <Text style={styles["beast-name"]}>
                       {item.nome}
                     </Text>
@@ -207,7 +207,7 @@ export default function Bestiary() {
                         <Text style={styles["attribute-text"]}>{item.poder}</Text>
                       </View>
                     ) : null}
-                  </View>
+                  </Pressable>
                 </Link>
 
                 <View style={styles["beast-actions"]}>
