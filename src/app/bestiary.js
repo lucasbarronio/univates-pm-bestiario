@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Button, ScrollView, StyleSheet, Text, TextInput, View, FlatList, TouchableHighlight } from "react-native";
+import { StyleSheet, Text, TextInput, View, FlatList, TouchableHighlight, Pressable } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Link, Stack } from "expo-router";
 import MaterialIcons from "@react-native-vector-icons/material-icons";
@@ -96,101 +96,140 @@ export default function Bestiary() {
   }, []);
 
   return (
-    <SafeAreaView style={styles.container} edges={["bottom"]}>
+    <SafeAreaView style={styles["screen"]} edges={["bottom"]}>
       <Stack.Screen options={{ title: "Bestiário" }} />
 
-      <View style={styles.form}>
+      <View style={styles["panel"]}>
+        <View style={styles["form"]}>
+          {message !== "" ? (
+            <View style={styles["message"]}>
+              <Text style={styles["message-text"]}>{message}</Text>
+            </View>
+          ) : null}
 
-        <Text style={[styles["message"], { padding: message != "" ? 4 : 0 }]}>{message}</Text>
+          <View style={styles["field"]}>
+            <Text style={styles["field-label"]}>Nome *</Text>
+            <TextInput
+              style={styles["field-input"]}
+              value={name}
+              onChangeText={setName}
+              placeholder="Nome"
+              placeholderTextColor="#6B6A55"
+            />
+          </View>
 
-        <View style={styles["field"]}>
-          <Text style={styles["field-label"]}>Nome *</Text>
-          <TextInput
-            style={styles["field-input"]}
-            value={name}
-            onChangeText={setName}
-            placeholder="Nome"
-            placeholderTextColor="#7b827a"
-          />
-        </View>
+          <View style={styles["field"]}>
+            <Text style={styles["field-label"]}>Habitat *</Text>
+            <TextInput
+              style={styles["field-input"]}
+              value={habitat}
+              onChangeText={setHabitat}
+              placeholder="Habitat..."
+              placeholderTextColor="#6B6A55"
+            />
+          </View>
 
-        <View style={styles["field"]}>
-          <Text style={styles["field-label"]}>Habitat *</Text>
-          <TextInput
-            style={styles["field-input"]}
-            value={habitat}
-            onChangeText={setHabitat}
-            placeholder="Habitat..."
-            placeholderTextColor="#7b827a"
-          />
-        </View>
+          <View style={styles["field"]}>
+            <Text style={styles["field-label"]}>Perigo *</Text>
+            <TextInput
+              style={styles["field-input"]}
+              value={threat}
+              onChangeText={setThreat}
+              placeholder="Perigo"
+              placeholderTextColor="#6B6A55"
+              keyboardType="numeric"
+              maxLength={1}
+            />
+          </View>
 
-        <View style={styles["field"]}>
-          <Text style={styles["field-label"]}>Perigo *</Text>
-          <TextInput
-            style={styles["field-input"]}
-            value={threat}
-            onChangeText={setThreat}
-            placeholder="Perigo"
-            placeholderTextColor="#7b827a"
-            keyboardType="numeric"
-            maxLength={1}
-          />
-        </View>
+          <View style={styles["field"]}>
+            <Text style={styles["field-label"]}>Poder</Text>
+            <TextInput
+              style={styles["field-input"]}
+              value={strenght}
+              onChangeText={setStrenght}
+              placeholder="Poder"
+              placeholderTextColor="#6B6A55"
+            />
+          </View>
 
-        <View style={styles["field"]}>
-          <Text style={styles["field-label"]}>Poder</Text>
-          <TextInput
-            style={styles["field-input"]}
-            value={strenght}
-            onChangeText={setStrenght}
-            placeholder="Poder"
-            placeholderTextColor="#7b827a"
-          />
+          <Pressable
+            style={styles["save-button"]}
+            onPress={save}
+          >
+            <Text style={styles["save-button-text"]}>Salvar</Text>
+          </Pressable>
         </View>
       </View>
 
-      <View>
-        <View style={styles["button-wrapper"]}>
-          <Button title="Salvar" onPress={save} color="#538532" />
-        </View>
-      </View>
-
-      <FlatList style={styles.list}
+      <FlatList
+        style={styles["beast-list"]}
         data={beasts}
+        ListEmptyComponent={
+          <View style={styles["empty-state"]}>
+            <Text style={styles["empty-state-text"]}>Nenhuma criatura publicada.</Text>
+          </View>
+        }
         renderItem={({ item }) => (
-          <View style={styles["item-wrapper"]}>
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles["item"]}
-            >
-              <View style={styles["item-actions"]}>
-                <TouchableHighlight
-                  onPress={() => { edit(item) }}
-                  style={styles["actions"]}
-                  underlayColor="#4b5749"
+          <View style={styles["beast-item"]}>
+            <View style={styles["card"]}>
+              <View style={styles["beast-card-content"]}>
+                <View
+                  style={[
+                    styles["danger-badge"],
+                    {
+                      backgroundColor:
+                        Number(item.perigo) === 1 ? "#3F6B33" :
+                        Number(item.perigo) === 2 ? "#5F6E1C" :
+                        Number(item.perigo) === 3 ? "#8F5F18" :
+                        Number(item.perigo) === 4 ? "#A34E22" :
+                        "#A32B20",
+                    },
+                  ]}
                 >
-                  <View style={styles["action-edit"]}>
-                    <MaterialIcons name="edit" size={22} color="#FFF" />
+                  <Text style={styles["danger-number"]}>{Number(item.perigo)}</Text>
+                </View>
+
+                <Link href={`/beast/${item.id}`} asChild>
+                  <View style={styles["beast-info"]}>
+                    <Text style={styles["beast-name"]}>
+                      {item.nome}
+                    </Text>
+                    {item.habitat ? (
+                      <View style={styles["attribute-tag"]}>
+                        <MaterialIcons name="place" size={14} color="#8A6F2E" />
+                        <Text style={styles["attribute-text"]}>{item.habitat}</Text>
+                      </View>
+                    ) : null}
+                    {item.poder ? (
+                      <View style={styles["attribute-tag"]}>
+                        <MaterialIcons name="bolt" size={14} color="#8A6F2E" />
+                        <Text style={styles["attribute-text"]}>{item.poder}</Text>
+                      </View>
+                    ) : null}
                   </View>
-                </TouchableHighlight>
-                <TouchableHighlight
-                  onPress={() => { remove(item.id) }}
-                  style={styles["actions"]}
-                  underlayColor="#692d27"
-                >
-                  <View style={styles["action-delete"]}>
-                    <MaterialIcons name="delete-outline" size={22} color="#FFF" />
+                </Link>
+
+                <View style={styles["beast-actions"]}>
+                  <View style={styles["action-buttons"]}>
+                    <TouchableHighlight
+                      onPress={() => { edit(item) }}
+                      style={[styles["icon-button"], styles["edit-button"]]}
+                      underlayColor="#2F5227"
+                    >
+                      <View><MaterialIcons name="edit" size={16} color="#F6EFDD" /></View>
+                    </TouchableHighlight>
+                    <TouchableHighlight
+                      onPress={() => { remove(item.id) }}
+                      style={[styles["icon-button"], styles["delete-button"]]}
+                      underlayColor="#7E241B"
+                    >
+                      <View><MaterialIcons name="delete-outline" size={16} color="#F6EFDD" /></View>
+                    </TouchableHighlight>
                   </View>
-                </TouchableHighlight>
+                </View>
               </View>
-              <Link href={`/beast/${item.id}`}>
-                <Text style={styles["item-text"]}>{item.nome} / {Number(item.perigo)}</Text>
-                <Text style={styles["item-subtext"]}>{item.habitat}</Text>
-                <Text style={styles["item-subtext"]}>{item.poder}</Text>
-              </Link>
-            </ScrollView>
+            </View>
           </View>
         )}
       />
@@ -199,103 +238,185 @@ export default function Bestiary() {
 }
 
 const styles = StyleSheet.create({
-  'debug': {
-    borderColor: '#fe0000',
-    borderWidth: 2,
+  "screen": {
+    flex: 1,
+    backgroundColor: "#0E1712",
+    paddingHorizontal: 16,
+    paddingTop: 16,
   },
-  'item-actions': {
-    flexDirection: 'row',
-    alignItems: 'center',
+  "message": {
+    backgroundColor: "#A93226",
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: "#0A100C",
+    marginBottom: 8,
+  },
+  "message-text": {
+    fontSize: 13,
+    lineHeight: 18,
+    color: "#F6EFDD",
+  },
+  "panel": {
+    backgroundColor: "#C9B98F",
+    padding: 1,
+    borderRadius: 4,
+    boxShadow: "0 3px 0 rgba(0,0,0,0.50)",
+    marginBottom: 24,
+  },
+  "form": {
+    backgroundColor: "#EDE3CB",
+    borderRadius: 3,
+    padding: 20,
     gap: 8,
   },
-  'actions': {
-    alignItems: 'center',
-    borderRadius: 22,
-    justifyContent: 'center',
-    width: 36,
+  "field": {
+    gap: 4,
+  },
+  "field-label": {
+    fontWeight: "700",
+    fontSize: 11,
+    lineHeight: 16,
+    letterSpacing: 1.4,
+    textTransform: "uppercase",
+    color: "#4A4A3C",
+  },
+  "field-input": {
+    height: 30,
+    backgroundColor: "#F6EFDD",
+    borderWidth: 1,
+    borderColor: "#C9B98F",
+    borderRadius: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 0,
+    fontSize: 15,
+    color: "#1A1F17",
+  },
+  "save-button": {
     height: 36,
-  },
-  'action-delete': {
-    backgroundColor: '#853A32',
-    borderRadius: 22,
-    width: '100%',
-    height: '100%',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  'action-edit': {
-    backgroundColor: '#5f6d5d',
-    borderRadius: 22,
-    width: '100%',
-    height: '100%',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  'container': {
-    backgroundColor: "#f5f4f1",
-    flex: 1,
-    paddingHorizontal: 20,
-    paddingTop: 24,
-  },
-  'field': {
-    gap: 2,
-  },
-  'field-input': {
-    backgroundColor: "#ffffff",
+    borderRadius: 6,
+    backgroundColor: "#3F6B33",
     borderWidth: 1,
-    borderColor: "#dfe3dc",
-    borderRadius: 10,
-    width: "100%",
-    padding: 10,
-    fontSize: 14,
-    color: "#1f1f1f",
-  },
-  'field-label': {
-    fontSize: 12,
-  },
-  'form': {
-    alignItems: "stretch",
-    flexDirection: "column",
-    gap: 6,
-  },
-  'message': {
-    color: "#B91C1C",
-    alignSelf: 'center'
-  },
-  'button-wrapper': {
-    backgroundColor: "#6b8e4e",
-    borderRadius: 10,
-    marginBottom: 20,
-    marginTop: 10,
-    overflow: "hidden",
-  },
-  'list': {
-    flex: 1,
-  },
-  'item-wrapper': {
-    marginBottom: 10,
-    width: "100%",
-  },
-  'item': {
+    borderColor: "#C8A24A",
     alignItems: "center",
-    backgroundColor: "#ffffff",
-    borderColor: "#6b8e4e",
-    borderRadius: 12,
-    borderWidth: 1,
+    justifyContent: "center",
+    paddingHorizontal: 24,
+    marginTop: 12,
+  },
+  "save-button-text": {
+    color: "#E9E4D4",
+    fontSize: 13,
+    fontWeight: "700",
+    textTransform: "uppercase",
+  },
+  "beast-list": {
+    flex: 1,
+  },
+  "beast-item": {
+    marginBottom: 10,
+  },
+  "card": {
+    backgroundColor: "#C9B98F",
+    borderWidth: 6,
+    borderColor: "#C9B98F",
+    borderRadius: 4,
+  },
+  "beast-card-content": {
+    backgroundColor: "#EDE3CB",
+    borderRadius: 3,
+    padding: 12,
+    minHeight: 76,
     flexDirection: "row",
-    minHeight: 64,
-    minWidth: "100%",
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+    alignItems: "center",
     gap: 10,
   },
-  'item-text': {
-    color: "#1f1f1f",
-    fontSize: 16,
+  "danger-badge": {
+    width: 32,
+    height: 32,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: "#0A100C",
+    alignItems: "center",
+    justifyContent: "center",
   },
-  'item-subtext': {
-    marginBottom: 4,
-    color: "#68756b",
-    fontSize: 12,
+  "danger-number": {
+    fontWeight: "700",
+    fontSize: 16,
+    lineHeight: 24,
+    color: "#F6EFDD",
+  },
+  "beast-info": {
+    flex: 1,
+    gap: 2,
+  },
+  "beast-name": {
+    fontWeight: "700",
+    fontSize: 18,
+    lineHeight: 24,
+    color: "#1A1F17",
+  },
+  "attribute-tag": {
+    height: 24,
+    borderRadius: 999,
+    backgroundColor: "#F6EFDD",
+    borderWidth: 1,
+    borderColor: "#C9B98F",
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    gap: 4,
+    flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "flex-start",
+    maxWidth: "100%",
+  },
+  "attribute-text": {
+    fontSize: 13,
+    lineHeight: 16,
+    color: "#4A4A3C",
+    flexShrink: 1,
+  },
+  "beast-actions": {
+    alignItems: "flex-end",
+    gap: 6,
+  },
+  "action-buttons": {
+    flexDirection: "row",
+    gap: 8,
+  },
+  "icon-button": {
+    width: 32,
+    height: 32,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: "#0A100C",
+    alignItems: "center",
+    justifyContent: "center",
+    boxShadow: "0 2px 0 rgba(0,0,0,0.40)",
+  },
+  "edit-button": {
+    backgroundColor: "#3F6B33",
+  },
+  "delete-button": {
+    backgroundColor: "#A93226",
+  },
+  "empty-state": {
+    backgroundColor: "#EDE3CB",
+    borderWidth: 1,
+    borderColor: "#C9B98F",
+    borderRadius: 4,
+    minHeight: 120,
+    padding: 14,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  "empty-state-text": {
+    fontWeight: "700",
+    fontSize: 11,
+    lineHeight: 16,
+    letterSpacing: 1.4,
+    textTransform: "uppercase",
+    textAlign: "center",
+    color: "#4A4A3C",
   },
 });

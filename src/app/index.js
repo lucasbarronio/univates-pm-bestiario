@@ -1,79 +1,70 @@
 import { Link, Stack } from "expo-router";
-import { StyleSheet, Text, View, ScrollView } from "react-native";
+import { StyleSheet, Text, View, ScrollView, Pressable } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function App() {
   return (
-    <SafeAreaView style={styles["app"]}>
+    <SafeAreaView style={styles["screen"]} edges={["bottom"]}>
       <Stack.Screen options={{ title: "Painel" }} />
 
-      <View style={styles["header"]}>
-        <View style={styles["avatar"]} />
-        <View>
-          <Text style={styles["greetings"]}>Olá, Estudante</Text>
-          <Text style={styles["subtitle"]}>Bem-vindo de volta</Text>
-        </View>
-      </View>
-
       <ScrollView>
-        <View style={styles["card"]}>
-          <Link href="/bestiary" style={styles["card-link"]}>
-            Bestiário →
-          </Link>
+        <View style={styles["welcome"]}>
+          <Text style={styles["welcome-title"]}>Olá, Estudante</Text>
+          <Text style={styles["welcome-subtitle"]}>Bem-vindo de volta</Text>
         </View>
+
+        <Link href="/bestiary" asChild>
+          <Pressable style={styles["card"]}>
+            <Text style={styles["card-label"]}>Bestiário</Text>
+            <Text style={styles["card-text"]}>
+              Cada criatura registrada vira uma carta sobre a mesa.
+            </Text>
+          </Pressable>
+        </Link>
       </ScrollView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  app: {
+  "screen": {
     flex: 1,
-    backgroundColor: "#f3f2ee",
+    backgroundColor: "#0E1712",
     paddingHorizontal: 16,
+    paddingTop: 16,
   },
-
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 14,
-    marginBottom: 20,
+  "welcome": {
+    marginBottom: 24,
   },
-
-  avatar: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: "#dfe7d5",
+  "welcome-title": {
+    fontWeight: "700",
+    fontSize: 32,
+    lineHeight: 38,
+    color: "#E9E4D4",
   },
-
-  greetings: {
-    fontSize: 22,
-    fontWeight: "bold",
-    color: "#1f1f1f",
+  "welcome-subtitle": {
+    fontSize: 15,
+    lineHeight: 22,
+    color: "#A7B0A2",
   },
-
-  subtitle: {
-    fontSize: 14,
-    color: "#5e665a",
-    marginTop: 2,
+  "card": {
+    backgroundColor: "#EDE3CB",
+    borderWidth: 10,
+    borderColor: "#C9B98F",
+    borderRadius: 4,
+    padding: 20,
+    gap: 12,
+    marginBottom: 16,
   },
-
-  card: {
-    backgroundColor: "#ffffff",
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 12,
-    gap: 6,
-    borderWidth: 1,
-    borderColor: "#e6e3dd",
+  "card-label": {
+    fontWeight: "700",
+    fontSize: 20,
+    lineHeight: 26,
+    color: "#3F6B33",
   },
-
-  'card-link': {
-    fontSize: 22,
-    fontWeight: "600",
-    color: "#538532",
-    marginTop: 4,
-    alignSelf: 'center'
+  "card-text": {
+    fontSize: 15,
+    lineHeight: 22,
+    color: "#514B3C",
   },
 });
